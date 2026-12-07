@@ -3,7 +3,7 @@
 ## Description du projet
 Ce projet s'inscrit dans le cadre du cours de "Réalité Virtuelle" du semestre d'automne 2026, donné par Isaac Pante, à l'Université de Lausanne. Nous avions pour but de réaliser une scène de réalité virtuelle, à partir de la bibliothèque [A-Frame](https://aframe.io/).
 
-Dans ce but, j'ai créé une simulation dans une cabine de bateau. Inspirée brièvement par le jeu "The Fisherman's Tale", et de son univers autour de la mer, j'ai réalisé une simple cabine avec quelques interactions. Afin de ne pas alourdir la taille du fichier, ralentissant son chargement, la pièce n'a pas trop été chargée en objets. 
+Dans ce but, j'ai créé une simulation dans une cabine de bateau. Inspirée brièvement par le jeu ["A Fisherman's Tale"](https://store.steampowered.com/app/559330/A_Fishermans_Tale/) (développé par le studio Innerspace et ARTE), et de son univers autour de la mer, j'ai réalisé une simple cabine avec quelques interactions. Afin de ne pas alourdir la taille du fichier, ralentissant son chargement, la pièce n'a pas trop été chargée en objets. 
 
 ## Description du processus de création
 Les modèles 3D pesant plus lourds dans le fichier, j'ai essayé de privilégier la construction d'objets/meubles en assemblant des formes primitives, les modelisant pour atteindre le résultat escompté.
