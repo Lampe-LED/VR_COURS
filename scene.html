@@ -7,32 +7,32 @@
     <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
     
     <script>
-      //ouvrir le coffre
-  AFRAME.registerComponent('coffre-ouvrable', {
-    schema: {
-      angle: {default: -105},
-      duree: {default: 800}
-    },
-    init: function (){
-      this.ouvert = false;
-      this.couvercle = this.el.querySelector('#couvercle');
+    //ouvrir le coffre
+      AFRAME.registerComponent('coffre-ouvrable', {
+        schema: {
+          angle: {default: -105},
+          duree: {default: 800}
+        },
+        init: function (){
+          this.ouvert = false;
+          this.couvercle = this.el.querySelector('#couvercle');
 
-      //on précise que tous les morceaux du couvercle sont cliquables avec la souris
-      this.el.classList.add('clickable');
-      this.el.querySelectorAll('*').forEach(e => e.classList.add('clickable'));
+          //on précise que tous les morceaux du couvercle sont cliquables avec la souris
+          this.el.classList.add('clickable');
+          this.el.querySelectorAll('*').forEach(e => e.classList.add('clickable'));
 
-      this.el.addEventListener('click', () => {
-        this.ouvert = !this.ouvert;
-        this.couvercle.setAttribute('animation', {
-          property: 'rotation',
-          to: this.ouvert ? `${this.data.angle} 0 0` : '0 0 0',
-          dur: this.data.duree,
-          easing: this.ouvert ? 'easeOutBack' : 'easeInOutQuad'
-        });
-        this.el.emit(this.ouvert ? 'coffre-ouvert' : 'coffre-ferme');
+          this.el.addEventListener('click', () => {
+            this.ouvert = !this.ouvert;
+            this.couvercle.setAttribute('animation', {
+              property: 'rotation',
+              to: this.ouvert ? `${this.data.angle} 0 0` : '0 0 0',
+              dur: this.data.duree,
+              easing: this.ouvert ? 'easeOutBack' : 'easeInOutQuad'
+            });
+            this.el.emit(this.ouvert ? 'coffre-ouvert' : 'coffre-ferme');
+          });
+        }
       });
-    }
-  });
 </script>
 
 <script>
@@ -155,10 +155,10 @@
     <!--mur avec fenêtres, forme mi-cylindrique, comme s'il était en bout de coque-->
     <a-entity position="0 0 -9.523" scale="1 1 0.6">
  
-      <!--bande basse (sous les fenêtres) -->
+      <!--bande basse-->
       <a-cylinder position="0 0.605 0" radius="5.5" height="0.9" open-ended="true" theta-start="90" theta-length="180" material="side: double; color: #d8cfc2" geometry="height: 1.2"></a-cylinder>
  
-      <!--bande haute (au-dessus des fenêtres) -->
+      <!--bande -->
       <a-cylinder position="0 3.314 0" radius="5.5" height="0.4" open-ended="true" theta-start="90" theta-length="180" material="side: double; color: #d8cfc2" geometry="height: 1"></a-cylinder>
       <a-cylinder position="0 2.011 -0.078" radius="5.5" height="0.4" open-ended="true" theta-start="90" theta-length="180" material="opacity: 0.6; side: double; color: #bfe6ff" geometry="height: 1.7"></a-cylinder>
  
@@ -223,7 +223,7 @@
         <a-box position="0.47 0.265 0.17" width="0.04" height="0.53" depth="0.04" src="#bois"></a-box>
         <!-- caisson du tiroir (dessous du plateau) -->
         <a-box position="0.003 0.45 0" width="0.44" height="0.16" depth="0.34" color="#6b4423" geometry="depth: 0.39; width: 0.89"></a-box>
-        <!-- façade du tiroir (côté +Z) -->
+        <!-- façade du tiroir-->
         <a-box position="0 0.45 0.175" width="0.4" height="0.13" depth="0.02" color="#8B5A2B"></a-box>
         <!-- poignée -->
         <a-sphere position="0 0.45 0.2" radius="0.02" color="#D4AF37"></a-sphere>
@@ -241,7 +241,7 @@
       <a-ring src="#marbre_globe" position="0.017 0.642 -5.074" radius-inner="0.5" radius-outer="1" material="side: double" geometry="radiusInner: 0.4; radiusOuter: 0.5" rotation="90 90 0"></a-ring>
       <a-ring src="#marbre_globe" position="0.017 0.582 -5.074" radius-inner="0.5" radius-outer="1" material="side: double" geometry="radiusInner: 0.4; radiusOuter: 0.5" rotation="90 90 0"></a-ring>
       <a-cylinder src="#marbre_globe" position="0.016 0.618 -5.074" radius="1" height="0.2" open-ended="true" material="side: double" geometry="height: 0.07; radius: 0.5"></a-cylinder>
-      <!--bord intérieur, mais on voit toujours à travers, réglé avec material side double-->
+      <!--bord intérieur-->
       <a-cylinder src="#marbre_globe" position="0.016 0.598 -5.074" radius="1" height="0.2" open-ended="true" material="side: double" geometry="height: 0.07; radius: 0.4"></a-cylinder>
  
       <!--supports pour maintenir le globe-->
@@ -272,7 +272,7 @@
     <a-plane src="#bois" position="-5.433 1.517 -2.95" geometry="height: 3; width: 2.46" rotation="0 90 0"></a-plane>
   </a-entity>
  
-  <!--livres (rangée haute)-->
+  <!--livres-->
   <a-entity position="-4.916 0.892 3.119" rotation="0 90 0" scale="1.939 1.463 1.819">
     <a-box width="0.05049071491124199" height="0.2536725859690842" depth="0.2" color="#2e5e3e" position="0.025245357455620995 0.1268362929845421 0"></a-box>
     <a-box width="0.036540811320439986" height="0.2455615295873576" depth="0.2" color="#7a1f1f" position="0.07076112057146199 0.1227807647936788 0"></a-box>
@@ -290,7 +290,7 @@
     <a-box width="0.054736654454412705" height="0.2626192165653806" depth="0.2" color="#7a1f1f" position="0.988 0.009 0.05" rotation="0 0 90"></a-box>
   </a-entity>
  
-  <!--livres (rangée du haut)-->
+  <!--livres-->
   <a-entity position="-4.958 1.628 2.47" rotation="0 90 0" scale="1.939 1.463 1.819">
     <a-box width="0.05049071491124199" height="0.2536725859690842" depth="0.2" color="#2e5e3e" position="0.034 0.127 0"></a-box>
     <a-box width="0.036540811320439986" height="0.2455615295873576" depth="0.2" color="#7a1f1f" position="0.078 0.123 0"></a-box>
@@ -370,13 +370,13 @@
  
   <!--roue de bateau-->
   <a-entity id="roue-bateau" position="5.481 0.089 4.722" rotation="0 90 0" scale="2.174 1.703 1.212">
-    <!-- la roue (c'est elle qui tourne) -->
-    <a-entity roue-tournante="" position="0 1.1 0">
+    <!-- la roue-->
+    <a-entity position="0 1.1 0">
       <!-- jante -->
       <a-torus src="#bois" radius="0.3" radius-tubular="0.025" segments-radial="16" segments-tubular="48"></a-torus>
       <!-- moyeu -->
       <a-cylinder color="#D4AF37" rotation="90 0 0" radius="0.07" height="0.08" material="metalness: 0.7; roughness: 0.3"></a-cylinder>
-      <!-- 4 diamètres = 8 manettes, avec poignées aux extrémités -->
+      <!-- 4 diamètres donc 8 manettes, avec poignées aux extrémités -->
       <a-entity>
         <a-cylinder src="#bois" radius="0.012" height="0.8"></a-cylinder>
         <a-sphere src="#bois" position="0 0.4 0" radius="0.032"></a-sphere>
@@ -399,7 +399,7 @@
       </a-entity>
     </a-entity>
  
-    <!--lanterne(s)-->
+    <!--lanterne-->
     <a-entity gltf-model="assets/old_lantern_game_ready_asset.glb" scale="0.004 0.003 0.004" position="1.481 0.033 -8.442"></a-entity>
   </a-entity>
  
