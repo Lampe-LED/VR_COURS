@@ -27,14 +27,14 @@ Attribution des crédits:
 * [flying_fish](https://skfb.ly/oCNzy) by brio_blender is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
 * [close-up-ceramic-texture-surface](https://www.magnific.com) designed by Freepik - Magnific.com
 * [walnut-wood-textured-design-bakcground](https://www.magnific.com) designed by rawpixel.com - Magnific.com
-* [medieval_sword]() by LowSeb is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+* [medieval_sword](https://skfb.ly/6snUE) by LowSeb is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
 * [vintage_antique_gramophone](https://skfb.ly/pQqJN) by mana5677 is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
 * [bateau_scene](https://unsplash.com/fr/photos/voilier-marron-et-blanc-sur-la-peinture-de-mer-TjegK_z-0j8)
 * [mer_scene](https://unsplash.com/fr/photos/une-peinture-dun-bateau-dans-une-mer-orageuse-g-DSjyFFcXE)
 * [carpet](https://www.magnific.com) designed by kues1 - Magnific.com
 * [old_lantern_game_ready_asset](https://skfb.ly/oOrQL) by Aparicio Silva 3D is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
 * [porte_de_cave](https://skfb.ly/pD69K) by Antoine is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
-* [music](https://pixabay.com/users/chrisdjyogi-52620970/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=439240)Chris from [Pixabay](https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=439240)
+* [music](https://pixabay.com/users/chrisdjyogi-52620970/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=439240) Chris from [Pixabay](https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=439240)
 * [ambient](https://pixabay.com/users/jmalraux2022-29947916/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=120186) Jean malraux melono from [Pixabay](https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=120186)
 * [coffre](https://www.magnific.com) designed by Freepik - Magnific.com
 
