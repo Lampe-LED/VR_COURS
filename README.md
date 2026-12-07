@@ -34,8 +34,8 @@ Attribution des crédits:
 * [carpet](https://www.magnific.com) designed by kues1 - Magnific.com
 * [old_lantern_game_ready_asset](https://skfb.ly/oOrQL) by Aparicio Silva 3D is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
 * [porte_de_cave](https://skfb.ly/pD69K) by Antoine is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
-* [music](https://pixabay.com/users/chrisdjyogi-52620970/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=439240) Chris from [Pixabay](https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=439240)
-* [ambient](https://pixabay.com/users/jmalraux2022-29947916/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=120186) Jean malraux melono from [Pixabay](https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=120186)
+* [music](https://pixabay.com/users/chrisdjyogi-52620970/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=439240) by Chris from [Pixabay](https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=439240)
+* [ambient](https://pixabay.com/users/jmalraux2022-29947916/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=120186) by Jean malraux melono from [Pixabay](https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=120186)
 * [coffre](https://www.magnific.com) designed by Freepik - Magnific.com
 
 En ce qui concerne les interactions, j'ai établi trois interactions. Dans un premier temps, il est possible d'ouvrir et fermer un coffre. Bien qu'il n'y ait rien dedans, une impression de profondeur a été faite. Il s'agit donc d'un coffre vide. Au centre-avant de la pièce se trouve un globe. Par une fonction de click, le joueur a la possibilité de faire tourner la sphère du globe. Et finalement, il est possible d'activer le gramophone, au niveau en cliquant dessus, pour activer ou désactiver de la musique.
