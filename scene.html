@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projet scène vr cabine de bateau</title>
+    <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+    
+    <script>
+      //ouvrir le coffre
+  AFRAME.registerComponent('coffre-ouvrable', {
+    schema: {
+      angle: {default: -105},
+      duree: {default: 800}
+    },
+    init: function (){
+      this.ouvert = false;
+      this.couvercle = this.el.querySelector('#couvercle');
+
+      //on précise que tous les morceaux du couvercle sont cliquables avec la souris
+      this.el.classList.add('clickable');
+      this.el.querySelectorAll('*').forEach(e => e.classList.add('clickable'));
+
+      this.el.addEventListener('click', () => {
+        this.ouvert = !this.ouvert;
+        this.couvercle.setAttribute('animation', {
+          property: 'rotation',
+          to: this.ouvert ? `${this.data.angle} 0 0` : '0 0 0',
+          dur: this.data.duree,
+          easing: this.ouvert ? 'easeOutBack' : 'easeInOutQuad'
+        });
+        this.el.emit(this.ouvert ? 'coffre-ouvert' : 'coffre-ferme');
+      });
+    }
+  });
+</script>
+
+<script>
+  //faire tourner le globe
+  AFRAME.registerComponent('globe_tourne', {
+    schema: {
+      impulsion: {default: 240},
+      friction: {default: 0.5}
+    },
+    init: function (){
+      this.vitesse = 0;
+
+      //on précise que tous les morceaux du globe sont cliquables avec la souris
+      this.el.classList.add('clickable');
+      this.el.querySelectorAll('*').forEach(e => e.classList.add('clickable'));
+
+      this.el.addEventListener('click', () => {
+        this.vitesse+= this.data.impulsion;
+      });
+    },
+    tick: function (time, timeDelta) {
+      if (this.vitesse < 0.2) {this.vitesse = 0; return;}
+      const dt = timeDelta/1000;
+      //appliquer rotation autour de l'axe y
+      this.el.object3D.rotation.y += THREE.MathUtils.degToRad(this.vitesse) * dt;
+
+      //réduction avec friction
+     this.vitesse *= Math.pow(this.data.friction, dt); 
+    }
+  });
+</script>
+
+<script>
+  //activer le gramophone
+  AFRAME.registerComponent('gramophonique', {
+    init: function () {
+      this.joue = false;
+      this.el.classList.add('clickable');
+
+      this.el.addEventListener('click', () => {
+        const son = this.el.components.sound;
+        if (!son) return;
+        if (this.joue) {
+          son.stopSound();
+        }else{
+          son.playSound();
+        }
+        this.joue = !this.joue;
+      });
+    }
+  });
+</script>
+
+<script>
+  //ne pas traverser les murs
+  AFRAME.registerComponent('limites', {
+    schema: {
+      minX: {type: 'number', default: -5},
+      maxX: {type: 'number', default: 5},
+      minZ: {type: 'number', default: -5},
+      maxZ: {type: 'number', default: 8.5}
+    },
+    tick: function () {
+      const pos = this.el.object3D.position;
+      pos.x = THREE.MathUtils.clamp(pos.x, this.data.minX, this.data.maxX);
+      pos.z = THREE.MathUtils.clamp(pos.z, this.data.minZ, this.data.maxZ);
+    }
+  });
+</script>
+
+</head>
+
+<body>
+<a-scene keyboard-shortcuts="" screenshot="" xr-mode-ui="" device-orientation-permission-ui="">
+  <a-entity cursor="rayOrigin: mouse" raycaster="direction: -0.20483955640913143 0.34362225333466995 -0.9164957736636402; objects: .clickable; origin: 0 1.6 0; useWorldCoordinates: true"></a-entity>
+ 
+  <a-assets>
+    <img id="sol" src="assets/sol_plancher.jpg">
+    <img id="mer" src="assets/ciel_360.jpg">
+    <img id="atlas" src="assets/globe_carte.jpg">
+    <a-asset-item id="lit" src="assets/bed.glb"></a-asset-item>
+    <a-asset-item id="bureau" src="assets/antique_office_desk.glb"></a-asset-item>
+    <a-asset-item id="livres_bureau" src="assets/antique_book_collection.glb"></a-asset-item>
+    <a-asset-item id="encre" src="assets/inking_tools.glb"></a-asset-item>
+    <a-asset-item id="poisson_volant" src="assets/flying_fish.glb"></a-asset-item>
+    <img id="marbre_globe" src="assets/close-up-ceramic-texture-surface.jpg">
+    <img id="bois" src="assets/walnut-wood-textured-design-background.jpg">
+    <a-asset-item id="epee" src="assets/medieval_sword.glb"></a-asset-item>
+    <a-asset-item id="gramophone" src="assets/vintage_antique_gramophone.glb"></a-asset-item>
+    <img id="bateau_scene" src="assets/bateau_scene.jpg">
+    <img id="mer_scene" src="assets/mer_scene.jpg">
+    <audio id="music_click" src="assets/music.mp3" preload="auto"></audio>
+    <img id="tapis_texture" src="assets/carpet.jpg">
+    <a-asset-item id="lantern" src="assets/old_lantern_game_ready_asset.glb"></a-asset-item>
+    <a-asset-item id="porte" src="assets/porte_de_cave.glb"></a-asset-item>
+    <audio id="ambience" src="assets/ambient.mp3"></audio>
+    <img id="coffre" src="assets/coffre.jpg">
+  </a-assets>
+
+  <a-entity id="rig" limites wasd-controls position="0 0 6">
+    <a-entity camera look-controls position="0 1.6 0"></a-entity>
+  </a-entity>
+ 
+  <a-entity id="ENSEMBLE" sound="src: #ambience; autoplay: true; loop: true; positional: false; volume: 0.4" position="0 0 7.335">
+ 
+    <!--plafond-->
+    <a-box geometry="depth: 11.1; height: 0.2; width: 12" position="0 3.775 -4.073" material="color: #d8cfc2"></a-box>
+    <a-cylinder position="0 3.951 -9.63" radius="5.5" height="0.2" theta-start="90" theta-length="180" material="opacity: 0.5; side: double; color: #4e2121" geometry="radius: 4.5" scale="1.359 1 0.705"></a-cylinder>
+ 
+    <!--murs-->
+    <a-box position="-5.604 1.857 -4.072" rotation="0 90 0" width="5" height="3" depth="0.2" color="#d8cfc2" geometry="height: 3.7; width: 11"></a-box>
+    <a-box position="5.607 1.857 -4.082" rotation="0 90 0" width="5" height="3" depth="0.2" color="#d8cfc2" geometry="height: 3.7; width: 11"></a-box>
+    <a-box position="-2.732 1.857 1.401" width="5" height="3" depth="0.2" color="#d8cfc2" geometry="height: 3.7; width: 6"></a-box>
+    <a-box position="3.844 1.857 1.401" width="5" height="3" depth="0.2" color="#d8cfc2" geometry="height: 3.7; width: 3.9"></a-box>
+    <a-box position="1.132 3.282 1.401" width="5" height="3" depth="0.2" color="#d8cfc2" geometry="height: 0.85; width: 2"></a-box>
+ 
+    <!--porte de cabine-->
+    <a-entity gltf-model="assets/porte_de_cave.glb" position="1.072 -0.029 1.34" rotation="0 180 0" scale="1.448 1.464 1"></a-entity>
+ 
+    <!--mur avec fenêtres, forme mi-cylindrique, comme s'il était en bout de coque-->
+    <a-entity position="0 0 -9.523" scale="1 1 0.6">
+ 
+      <!--bande basse (sous les fenêtres) -->
+      <a-cylinder position="0 0.605 0" radius="5.5" height="0.9" open-ended="true" theta-start="90" theta-length="180" material="side: double; color: #d8cfc2" geometry="height: 1.2"></a-cylinder>
+ 
+      <!--bande haute (au-dessus des fenêtres) -->
+      <a-cylinder position="0 3.314 0" radius="5.5" height="0.4" open-ended="true" theta-start="90" theta-length="180" material="side: double; color: #d8cfc2" geometry="height: 1"></a-cylinder>
+      <a-cylinder position="0 2.011 -0.078" radius="5.5" height="0.4" open-ended="true" theta-start="90" theta-length="180" material="opacity: 0.6; side: double; color: #bfe6ff" geometry="height: 1.7"></a-cylinder>
+ 
+      <!--vitres, placées juste derrière les trous, sinon il aurait fallu rediviser-->
+      <a-cylinder position="0 1.964 0" radius="5.5" height="1.7" open-ended="true" theta-start="90" theta-length="12" material="side: double; color: #d8cfc2"></a-cylinder>
+ 
+      <!--piliers entre les fenêtres-->
+      <a-cylinder position="0 1.964 0" radius="5.5" height="1.7" open-ended="true" theta-start="132" theta-length="12" material="side: double; color: #d8cfc2"></a-cylinder>
+      <a-cylinder position="0 1.964 0" radius="5.5" height="1.7" open-ended="true" theta-start="174" theta-length="12" material="side: double; color: #d8cfc2"></a-cylinder>
+      <a-cylinder radius="5.5" height="1.7" open-ended="true" theta-start="216" theta-length="12" material="side: double; color: #d8cfc2" position="0 1.964 0"></a-cylinder>
+      <a-cylinder position="0 1.964 0" radius="5.5" height="1.7" open-ended="true" theta-start="258" theta-length="12" material="side: double; color: #d8cfc2"></a-cylinder>
+    </a-entity>
+ 
+    <a-entity position="0 -0.017 0">
+      <!--étage-->
+      <a-cylinder src="#sol" position="0 0.413 -9.949" radius="5.5" height="0.2" theta-start="90" theta-length="180" material="side: double; color: #4e2121" geometry="height: 0.8; radius: 4" scale="1.359 1 0.705"></a-cylinder>
+ 
+      <!--en face de l'étage pour remplir-->
+      <a-box src="#sol" position="-0.026 0.407 -9.949" rotation="0 180 0" width="5" height="3" depth="0.2" color="#d8cfc2" geometry="height: 0.8; width: 10.9" material="color: #4e2121"></a-box>
+ 
+      <!--marches intermédiaires-->
+      <a-box src="sol" position="-3.862 0.223 -9.37" rotation="0 180 0" width="5" height="3" depth="0.2" color="#d8cfc2" geometry="depth: 1; height: 0.5; width: 3.25" material="color: #ae4a4a"></a-box>
+      <a-box src="#sol" position="3.89 0.213 -9.37" rotation="0 180 0" width="5" height="3" depth="0.2" color="#d8cfc2" geometry="depth: 1; height: 0.5; width: 3.25" material="color: #ae4a4a"></a-box>
+ 
+      <!--marches en bas-->
+      <a-box src="#sol" position="3.923 0.132 -8.506" rotation="0 180 0" width="5" height="3" depth="0.2" color="#d8cfc2" geometry="depth: 0.7; height: 0.2; width: 3.25" material="color: #c47373"></a-box>
+      <a-box src="#sol" position="-3.913 0.132 -8.502" rotation="0 180 0" width="5" height="3" depth="0.2" color="#d8cfc2" geometry="depth: 0.7; height: 0.2; width: 3.25" material="color: #c47373"></a-box>
+ 
+      <!--rembarde-->
+      <a-entity id="rembarde" position="0.673 -0.088 -3.888">
+        <a-cylinder src="#bois" position="1.58 0.433 -4.582" geometry="height: 0.7; radius: 0.04" material="color: #FFF#d8cfc2"></a-cylinder>
+        <a-cylinder src="#bois" position="1.582 0.515 -5.246" geometry="height: 0.82; radius: 0.04" material="color: #FFF#d8cfc2"></a-cylinder>
+        <a-cylinder src="#bois" position="1.582 0.936 -5.261" geometry="height: 1.5; radius: 0.04" material="color: #FFF#d8cfc2" rotation="100 0 0"></a-cylinder>
+        <a-cylinder src="#bois" position="1.58 0.581 -5.88" geometry="height: 0.95; radius: 0.04" material="color: #FFF#d8cfc2"></a-cylinder>
+      </a-entity>
+      <a-entity id="rembarde-2" position="-3.809 -0.088 -3.888">
+        <a-cylinder src="#bois" position="1.58 0.433 -4.582" geometry="height: 0.7; radius: 0.04" material="color: #FFF#d8cfc2"></a-cylinder>
+        <a-cylinder src="#bois" position="1.582 0.515 -5.246" geometry="height: 0.82; radius: 0.04" material="color: #FFF#d8cfc2"></a-cylinder>
+        <a-cylinder src="#bois" position="1.58 0.936 -5.261" geometry="height: 1.5; radius: 0.04" material="color: #FFF#d8cfc2" rotation="100 0 0"></a-cylinder>
+        <a-cylinder src="#bois" position="1.58 0.581 -5.88" geometry="height: 0.95; radius: 0.04" material="color: #FFF#d8cfc2"></a-cylinder>
+      </a-entity>
+    </a-entity>
+ 
+    <!--parquet & tapis-->
+    <a-plane src="#sol" position="0 0 -4.295" rotation="-90 0 0" width="11" height="11" geometry="height: 11.3"></a-plane>
+    <a-box src="#tapis_texture" position="0.062 -0.018 -3.546" width="2.6" height="0.04" depth="4" geometry="width: 5"></a-box>
+ 
+    <!-- MEUBLES & REMPLISSAGE -->
+    <!--lit-->
+    <a-entity gltf-model="assets/bed.glb" position="3.79 0 -2.607" scale="1.919 1.655 1.48"></a-entity>
+ 
+    <!--table de chevet-->
+    <!--ensemble chevet et gramohpone-->
+    <a-entity id="chevet&amp;gramophone" position="0 0 -0.871">
+      <a-entity id="chevet" position="4.528 0 -4.347" rotation="0 180 0">
+        <!-- plateau -->
+        <a-box position="0 0.55 0" width="0.5" height="0.04" depth="0.4" src="#bois" geometry="depth: 0.6; height: 0.03; width: 1"></a-box>
+        <!-- pieds -->
+        <a-box position="-0.446 0.265 -0.17" width="0.04" height="0.53" depth="0.04" src="#bois"></a-box>
+        <a-box position="0.472 0.265 -0.17" width="0.04" height="0.53" depth="0.04" src="#bois"></a-box>
+        <a-box position="-0.453 0.265 0.17" width="0.04" height="0.53" depth="0.04" src="#bois"></a-box>
+        <a-box position="0.47 0.265 0.17" width="0.04" height="0.53" depth="0.04" src="#bois"></a-box>
+        <!-- caisson du tiroir (dessous du plateau) -->
+        <a-box position="0.003 0.45 0" width="0.44" height="0.16" depth="0.34" color="#6b4423" geometry="depth: 0.39; width: 0.89"></a-box>
+        <!-- façade du tiroir (côté +Z) -->
+        <a-box position="0 0.45 0.175" width="0.4" height="0.13" depth="0.02" color="#8B5A2B"></a-box>
+        <!-- poignée -->
+        <a-sphere position="0 0.45 0.2" radius="0.02" color="#D4AF37"></a-sphere>
+        <!-- étagère basse -->
+        <a-box position="0 0.12 0" width="0.44" height="0.02" depth="0.34" src="#bois" geometry="width: 0.9"></a-box>
+      </a-entity>
+      <a-entity gramophonique="" gltf-model="assets/vintage_antique_gramophone.glb" sound="src: assets/music.mp3" position="4.479 1.05 -4.352" rotation="0 90 0" class="clickable"></a-entity>
+    </a-entity>
+  </a-entity>
+ 
+  <!--globe terrestre interactif-->
+  <a-entity id="globe" position="-0.025 -0.154 7.465" scale="1.434 1.626 1.683">
+    <a-sphere src="#atlas" globe_tourne="" position="0.028 0.68 -5.076" radius="0.3" class="clickable"></a-sphere>
+    <a-entity id="contour">
+      <a-ring src="#marbre_globe" position="0.017 0.642 -5.074" radius-inner="0.5" radius-outer="1" material="side: double" geometry="radiusInner: 0.4; radiusOuter: 0.5" rotation="90 90 0"></a-ring>
+      <a-ring src="#marbre_globe" position="0.017 0.582 -5.074" radius-inner="0.5" radius-outer="1" material="side: double" geometry="radiusInner: 0.4; radiusOuter: 0.5" rotation="90 90 0"></a-ring>
+      <a-cylinder src="#marbre_globe" position="0.016 0.618 -5.074" radius="1" height="0.2" open-ended="true" material="side: double" geometry="height: 0.07; radius: 0.5"></a-cylinder>
+      <!--bord intérieur, mais on voit toujours à travers, réglé avec material side double-->
+      <a-cylinder src="#marbre_globe" position="0.016 0.598 -5.074" radius="1" height="0.2" open-ended="true" material="side: double" geometry="height: 0.07; radius: 0.4"></a-cylinder>
+ 
+      <!--supports pour maintenir le globe-->
+      <a-cylinder src="#bois" position="0.026 0.887 -5.09" geometry="height: 0.2; radius: 0.02" scale="1 1.156 1"></a-cylinder>
+      <a-torus src="#bois" position="0.048 0.628 -5.11" arc="270" radius="5" radius-tubular="0.1" geometry="arc: 92; radius: 4" scale="-0.123 0.098 0.232"></a-torus>
+      <a-cylinder src="#bois" position="0.467 0.339 -5.118" geometry="height: 0.5; radius: 0.04" material="color: #FFF#d8cfc2"></a-cylinder>
+      <a-cylinder src="#bois" position="-0.443 0.339 -5.118" geometry="height: 0.5; radius: 0.04"></a-cylinder>
+      <a-cylinder src="#bois" position="0.01 0.339 -5.515" geometry="height: 0.5; radius: 0.04"></a-cylinder>
+    </a-entity>
+  </a-entity>
+ 
+  <!--bureau-->
+  <a-entity id="bureau" position="0 0.302 7.314">
+    <a-entity gltf-model="assets/antique_office_desk.glb" position="0 0.413 -11.865" rotation="0 270 0" scale="0.656 0.488 0.942"></a-entity>
+    <a-entity gltf-model="assets/antique_book_collection.glb" position="1.295 1.702 -12.072" scale="0.708 0.831 1"></a-entity>
+    <a-entity gltf-model="assets/inking_tools.glb" position="-1.042 1.427 -11.978" scale="2.325 2.076 1"></a-entity>
+  </a-entity>
+ 
+  <!--bibliothèque-->
+  <a-entity id="bibliothèque" position="0.031 0.036 4.959">
+    <a-box src="#bois" position="-5.011 1.5 -4.102" geometry="depth: 0.14; height: 3"></a-box>
+    <a-box src="#bois" position="-5.035 2.243 -2.95" geometry="depth: 0.14; height: 2.4" rotation="90 0 0"></a-box>
+    <a-box src="#bois" position="-5 3.066 -2.941" geometry="depth: 0.14; height: 2.46" rotation="90 0 0"></a-box>
+    <a-box src="#bois" position="-5.035 1.543 -2.95" geometry="depth: 0.14; height: 2.4" rotation="90 0 0"></a-box>
+    <a-box src="#bois" position="-5.035 0.768 -2.95" geometry="depth: 0.14; height: 2.4" rotation="90 0 0"></a-box>
+    <a-box src="#bois" position="-5.035 0.057 -2.95" geometry="depth: 0.14; height: 2.4" rotation="90 0 0"></a-box>
+    <a-box src="#bois" position="-5.011 1.5 -1.783" geometry="depth: 0.14; height: 3"></a-box>
+    <a-plane src="#bois" position="-5.433 1.517 -2.95" geometry="height: 3; width: 2.46" rotation="0 90 0"></a-plane>
+  </a-entity>
+ 
+  <!--livres (rangée haute)-->
+  <a-entity position="-4.916 0.892 3.119" rotation="0 90 0" scale="1.939 1.463 1.819">
+    <a-box width="0.05049071491124199" height="0.2536725859690842" depth="0.2" color="#2e5e3e" position="0.025245357455620995 0.1268362929845421 0"></a-box>
+    <a-box width="0.036540811320439986" height="0.2455615295873576" depth="0.2" color="#7a1f1f" position="0.07076112057146199 0.1227807647936788 0"></a-box>
+    <a-box width="0.05607607669787096" height="0.24870298175525202" depth="0.2" color="#8a6a2f" position="0.11906956458061746 0.12435149087762601 0"></a-box>
+    <a-box width="0.04032224815820695" height="0.3006620794924916" depth="0.2" color="#2e5e3e" position="0.16926872700865642 0.1503310397462458 0"></a-box>
+    <a-box width="0.04747539629170913" height="0.22175432001039816" depth="0.2" color="#4b2e5e" position="0.21516754923361447 0.11087716000519908 0"></a-box>
+    <a-box width="0.06631983956697479" height="0.29801122396116925" depth="0.2" color="#7a1f1f" position="0.2740651671629564 0.14900561198058462 0"></a-box>
+    <a-box width="0.03081127647944985" height="0.2953756763859401" depth="0.2" color="#8a6a2f" position="0.3246307251861687 0.14768783819297004 0"></a-box>
+    <a-box width="0.05918588190078371" height="0.3161417767852011" depth="0.2" color="#a04a2a" position="0.3716293043762855 0.15807088839260056 0"></a-box>
+    <a-box width="0.067287187846495" height="0.24443814511000067" depth="0.2" color="#2e5e3e" position="0.4368658392499249 0.12221907255500034 0"></a-box>
+    <a-box width="0.05555050291853546" height="0.22138496563912644" depth="0.2" color="#2e5e3e" position="0.5002846846324401 0.11069248281956322 0"></a-box>
+    <a-box width="0.07447439180492679" height="0.24189469601051491" depth="0.2" color="#7a1f1f" position="0.5672971319941713 0.12094734800525746 0"></a-box>
+    <a-box width="0.0512691826219674" height="0.24571834468512715" depth="0.2" color="#8a6a2f" position="0.6321689192076183 0.12285917234256358 0"></a-box>
+    <a-box width="0.07874024612724309" height="0.28293014647188774" depth="0.2" color="#7a1f1f" position="0.983 0.072 0" rotation="0 0 90"></a-box>
+    <a-box width="0.054736654454412705" height="0.2626192165653806" depth="0.2" color="#7a1f1f" position="0.988 0.009 0.05" rotation="0 0 90"></a-box>
+  </a-entity>
+ 
+  <!--livres (rangée du haut)-->
+  <a-entity position="-4.958 1.628 2.47" rotation="0 90 0" scale="1.939 1.463 1.819">
+    <a-box width="0.05049071491124199" height="0.2536725859690842" depth="0.2" color="#2e5e3e" position="0.034 0.127 0"></a-box>
+    <a-box width="0.036540811320439986" height="0.2455615295873576" depth="0.2" color="#7a1f1f" position="0.078 0.123 0"></a-box>
+    <a-box width="0.05607607669787096" height="0.24870298175525202" depth="0.2" color="#8a6a2f" position="0.125 0.124 0"></a-box>
+    <a-box width="0.04032224815820695" height="0.3006620794924916" depth="0.2" color="#2e5e3e" position="0.179 0.15 0"></a-box>
+    <a-box width="0.04747539629170913" height="0.22175432001039816" depth="0.2" color="#4b2e5e" position="0.225 0.111 0"></a-box>
+    <a-box width="0.05918588190078371" height="0.3161417767852011" depth="0.2" color="#a04a2a" position="0.341 0.168 0.009" rotation="0 0 -25"></a-box>
+    <a-box width="0.067287187846495" height="0.24443814511000067" depth="0.2" color="#2e5e3e" position="0.448 0.122 0"></a-box>
+    <a-box width="0.05555050291853546" height="0.22138496563912644" depth="0.2" color="#2e5e3e" position="0.5002846846324401 0.11069248281956322 0"></a-box>
+    <a-box width="0.07447439180492679" height="0.24189469601051491" depth="0.2" color="#7a1f1f" position="0.5672971319941713 0.12094734800525746 0"></a-box>
+    <a-box width="0.0512691826219674" height="0.24571834468512715" depth="0.2" color="#8a6a2f" position="0.6321689192076183 0.12285917234256358 0"></a-box>
+    <a-box width="0.07874024612724309" height="0.28293014647188774" depth="0.2" color="#7a1f1f" position="0.6991736335822236 0.14146507323594387 0"></a-box>
+    <a-box width="0.054736654454412705" height="0.2626192165653806" depth="0.2" color="#7a1f1f" position="0.7679120838730515 0.1313096082826903 0"></a-box>
+  </a-entity>
+ 
+  <!--coffre-->
+  <a-entity id="coffre" coffre-ouvrable="" position="-4.903 0.01 4.332" rotation="0 90 0" scale="1.959 1.422 1.463" class="clickable">
+    <!-- corps creux -->
+    <a-box src="#coffre" class="clickable" position="0 0.025 0" width="1" height="0.05" depth="0.6" color="#5a3a1a"></a-box>
+    <a-box src="#coffre"class="clickable" position="0 0.25 0.285" width="1" height="0.5" depth="0.03" color="#8B5A2B"></a-box>
+    <a-box src="#coffre"class="clickable" position="0 0.25 -0.285" width="1" height="0.5" depth="0.03" color="#8B5A2B"></a-box>
+    <a-box src="#coffre"class="clickable" position="0.485 0.25 0" width="0.03" height="0.5" depth="0.6" color="#8B5A2B"></a-box>
+    <a-box src="#coffre"class="clickable" position="-0.485 0.25 0" width="0.03" height="0.5" depth="0.6" color="#8B5A2B"></a-box>
+    <!-- intérieur sombre -->
+    <a-box position="0 0.27 0" width="0.94" height="0.44" depth="0.54" material="side: back; color: #3b2410" class="clickable"></a-box>
+ 
+    <a-entity id="couvercle" position="0 0.5 -0.3" class="clickable" animation="dur: 800; easing: easeInOutQuad; property: rotation; to: 0 0 0">
+      <!-- demi-cylindre couché dans le sens de la largeur -->
+      <a-cylinder src="#coffre"position="0 0 0.3" rotation="0 0 90" color="#7A4A1F" material="side: double" geometry="openEnded: true; radius: 0.3; thetaLength: 180" class="clickable"></a-cylinder>
+      <!-- deux côtés pour fermer le demi-cylindre -->
+      <a-circle src="#coffre"position="0.5 0 0.3" rotation="0 90 0" radius="0.3" color="#7A4A1F" geometry="thetaLength: 180" material="side: double" class="clickable"></a-circle>
+      <a-circle src="#coffre" rotation="0 -90 0" radius="0.3" color="#7A4A1F" geometry="thetaLength: 180" material="side: double" position="-0.495 0 0.298" class="clickable"></a-circle>
+      <!-- serrure -->
+      <a-box position="-0.016 0.016 0.619" width="0.08" height="0.12" depth="0.03" color="#D4AF37" class="clickable"></a-box>
+    </a-entity>
+  </a-entity>
+ 
+  <!--déco-->
+  <a-entity gltf-model="assets/medieval_sword.glb" position="-5.48 1.882 4.494" rotation="90 0 90"></a-entity>
+  <a-entity gltf-model="assets/medieval_sword.glb" position="-5.478 2.342 4.522" rotation="270 0 90"></a-entity>
+  <a-plane src="#bateau_scene" position="-5.497 2.031 7.281" rotation="0 90 0" scale="1.767 2.005 1"></a-plane>
+  <a-plane src="#mer_scene" position="5.497 2.066 0" rotation="0 -90 0" scale="3.051 1.939 1"></a-plane>
+ 
+  <!--bouteille de vin vide-->
+  <a-entity id="bouteille" position="5.062 0.012 6.452" scale="2.707 2.496 1">
+    <!-- corps -->
+    <a-cylinder position="0 0.1 0" radius="0.037" height="0.2" material="opacity: 0.55; side: double; transparent: true; color: #2f5a3a; metalness: 0.1; roughness: 0.05" scale="1 0.956 1.696"></a-cylinder>
+    <!-- goulot -->
+    <a-cylinder position="0 0.233 0" radius="0.012" height="0.07" material="opacity: 0.55; side: double; transparent: true; color: #2f5a3a; metalness: 0.1; roughness: 0.05" scale="1 1.074 2.311"></a-cylinder>
+    <!-- bague du col -->
+    <a-cylinder position="0 0.273 0" radius="0.015" height="0.012" material="opacity: 0.7; transparent: true; color: #2f5a3a"></a-cylinder>
+    <!-- étiquette -->
+    <a-cylinder position="0 0.1 0" radius="0.0375" height="0.08" open-ended="true" theta-start="-50" theta-length="100" material="side: double; color: #f3ead3"></a-cylinder>
+  </a-entity>
+
+  <a-entity id="bouteille-2" position="4.598 0.012 6.452" scale="2.707 2.496 1" rotation="0 0 90">
+    <!-- corps -->
+    <a-cylinder position="0 0.1 0" radius="0.037" height="0.2" material="opacity: 0.55; side: double; transparent: true; color: #2f5a3a; metalness: 0.1; roughness: 0.05" scale="1 0.956 1.696"></a-cylinder>
+    <!-- goulot -->
+    <a-cylinder position="0 0.233 0" radius="0.012" height="0.07" material="opacity: 0.55; side: double; transparent: true; color: #2f5a3a; metalness: 0.1; roughness: 0.05" scale="1 1.074 2.311"></a-cylinder>
+    <!-- bague du col -->
+    <a-cylinder position="0 0.273 0" radius="0.015" height="0.012" material="opacity: 0.7; transparent: true; color: #2f5a3a"></a-cylinder>
+    <!-- étiquette -->
+    <a-cylinder position="0 0.1 0" radius="0.0375" height="0.08" open-ended="true" theta-start="-50" theta-length="100" material="side: double; color: #f3ead3"></a-cylinder>
+  </a-entity>
+
+  <a-entity id="bouteille-3" position="4.562 0.012 6.654" scale="2.707 2.496 1">
+    <!-- corps -->
+    <a-cylinder position="0 0.1 0" radius="0.037" height="0.2" material="opacity: 0.55; side: double; transparent: true; color: #2f5a3a; metalness: 0.1; roughness: 0.05" scale="1 0.956 1.696"></a-cylinder>
+    <!-- goulot -->
+    <a-cylinder position="0 0.233 0" radius="0.012" height="0.07" material="opacity: 0.55; side: double; transparent: true; color: #2f5a3a; metalness: 0.1; roughness: 0.05" scale="1 1.074 2.311"></a-cylinder>
+    <!-- bague du col -->
+    <a-cylinder position="0 0.273 0" radius="0.015" height="0.012" material="opacity: 0.7; transparent: true; color: #2f5a3a"></a-cylinder>
+    <!-- étiquette -->
+    <a-cylinder position="0 0.1 0" radius="0.0375" height="0.08" open-ended="true" theta-start="-50" theta-length="100" material="side: double; color: #f3ead3"></a-cylinder>
+  </a-entity>
+ 
+  <!--roue de bateau-->
+  <a-entity id="roue-bateau" position="5.481 0.089 4.722" rotation="0 90 0" scale="2.174 1.703 1.212">
+    <!-- la roue (c'est elle qui tourne) -->
+    <a-entity roue-tournante="" position="0 1.1 0">
+      <!-- jante -->
+      <a-torus src="#bois" radius="0.3" radius-tubular="0.025" segments-radial="16" segments-tubular="48"></a-torus>
+      <!-- moyeu -->
+      <a-cylinder color="#D4AF37" rotation="90 0 0" radius="0.07" height="0.08" material="metalness: 0.7; roughness: 0.3"></a-cylinder>
+      <!-- 4 diamètres = 8 manettes, avec poignées aux extrémités -->
+      <a-entity>
+        <a-cylinder src="#bois" radius="0.012" height="0.8"></a-cylinder>
+        <a-sphere src="#bois" position="0 0.4 0" radius="0.032"></a-sphere>
+        <a-sphere src="#bois" position="0 -0.4 0" radius="0.032"></a-sphere>
+      </a-entity>
+      <a-entity rotation="0 0 45">
+        <a-cylinder src="#bois" radius="0.012" height="0.8"></a-cylinder>
+        <a-sphere src="#bois" position="0 0.4 0" radius="0.032"></a-sphere>
+        <a-sphere src="#bois" position="0 -0.4 0" radius="0.032"></a-sphere>
+      </a-entity>
+      <a-entity rotation="0 0 90">
+        <a-cylinder src="#bois" radius="0.012" height="0.8"></a-cylinder>
+        <a-sphere src="#bois" position="0 0.4 0" radius="0.032"></a-sphere>
+        <a-sphere src="#bois" position="0 -0.4 0" radius="0.032"></a-sphere>
+      </a-entity>
+      <a-entity rotation="0 0 135">
+        <a-cylinder src="#bois" radius="0.012" height="0.8"></a-cylinder>
+        <a-sphere src="#bois" position="0 0.4 0" radius="0.032"></a-sphere>
+        <a-sphere src="#bois" position="0 -0.4 0" radius="0.032"></a-sphere>
+      </a-entity>
+    </a-entity>
+ 
+    <!--lanterne(s)-->
+    <a-entity gltf-model="assets/old_lantern_game_ready_asset.glb" scale="0.004 0.003 0.004" position="1.481 0.033 -8.442"></a-entity>
+  </a-entity>
+ 
+  <!--fond-->
+  <a-sky src="#mer"></a-sky>
+ 
+  <!--animation poissons volants-->
+  <a-entity position="-0.011681818154725132 1.1803657052543697 -8.8369"
+    animation__kick="delay: 800; dur: 10; from: -8.837; property: object3D.position.z; to: -8.8369"
+    animation__up="dur: 1100; easing: easeOutQuad; from: 0.2; property: object3D.position.y; startEvents: animationcomplete__kick, animationcomplete__pause; to: 1.9"
+    animation__down="dur: 1100; from: 1.9; property: object3D.position.y; startEvents: animationcomplete__up; to: 0.2"
+    animation__x="dur: 2200; easing: linear; from: -2.076; property: object3D.position.x; startEvents: animationcomplete__kick, animationcomplete__pause; to: 0.424"
+    animation__tiltup="dur: 1100; easing: linear; from: 0.7; property: object3D.rotation.z; startEvents: animationcomplete__kick, animationcomplete__pause; to: 0"
+    animation__tiltdown="dur: 1100; easing: linear; from: 0; property: object3D.rotation.z; startEvents: animationcomplete__up; to: -0.7"
+    animation__pause="dur: 2500; from: -8.837; property: object3D.position.z; startEvents: animationcomplete__down; to: -8.8369">
+    <a-entity gltf-model="assets/flying_fish.glb" scale="-0.096 0.305 0.284" rotation="0 270 0" position="0.005 -1.553 0"></a-entity>
+    <a-entity gltf-model="assets/flying_fish.glb" scale="-0.096 0.305 0.284" rotation="0 270 0" position="-4.077 -1.083 0"></a-entity>
+    <a-entity gltf-model="assets/flying_fish.glb" scale="-0.096 0.305 0.284" rotation="0 270 0" position="5.107 0.015 0"></a-entity>
+    <a-entity gltf-model="assets/flying_fish.glb" scale="-0.096 0.305 0.284" rotation="0 270 0" position="5.112 -1.53 2.055"></a-entity>
+  </a-entity>
+ 
+  <a-entity position="1.4770000000000003 0.10000000000000009 -8.836999881661251"
+    animation__kick="delay: 2500; dur: 10; from: -8.837; property: object3D.position.z; to: -8.8369"
+    animation__up="dur: 1400; easing: easeOutQuad; from: 0.1; property: object3D.position.y; startEvents: animationcomplete__kick, animationcomplete__pause; to: 2.2"
+    animation__down="dur: 1400; from: 2.2; property: object3D.position.y; startEvents: animationcomplete__up; to: 0.1"
+    animation__x="dur: 2800; easing: linear; from: 4.477; property: object3D.position.x; startEvents: animationcomplete__kick, animationcomplete__pause; to: 1.477"
+    animation__tiltup="dur: 1400; easing: linear; from: -0.7; property: object3D.rotation.z; startEvents: animationcomplete__kick, animationcomplete__pause; to: 0"
+    animation__tiltdown="dur: 1400; easing: linear; from: 0; property: object3D.rotation.z; startEvents: animationcomplete__up; to: 0.7"
+    animation__pause="dur: 3700; from: -8.837; property: object3D.position.z; startEvents: animationcomplete__down; to: -8.8369">
+    <a-entity gltf-model="assets/flying_fish.glb" scale="-0.096 0.305 0.284" rotation="0 90 0" position="-0.013 -1.038 -0.657"></a-entity>
+  </a-entity>
+ 
+  <a-entity position="2.711 0.30000000000000004 -11.63793714091468"
+    animation__kick="dur: 10; from: -11.638; property: object3D.position.z; to: -11.6379"
+    animation__up="dur: 950; easing: easeOutQuad; from: 0.3; property: object3D.position.y; startEvents: animationcomplete__kick, animationcomplete__pause; to: 1.7"
+    animation__down="dur: 950; from: 1.7; property: object3D.position.y; startEvents: animationcomplete__up; to: 0.3"
+    animation__x="dur: 1900; easing: linear; from: 0.711; property: object3D.position.x; startEvents: animationcomplete__kick, animationcomplete__pause; to: 2.711"
+    animation__tiltup="dur: 950; easing: linear; from: 0.7; property: object3D.rotation.z; startEvents: animationcomplete__kick, animationcomplete__pause; to: 0"
+    animation__tiltdown="dur: 950; easing: linear; from: 0; property: object3D.rotation.z; startEvents: animationcomplete__up; to: -0.7"
+    animation__pause="dur: 1800; from: -11.638; property: object3D.position.z; startEvents: animationcomplete__down; to: -11.6379">
+    <a-entity gltf-model="assets/flying_fish.glb" scale="-0.096 0.305 0.284" rotation="0 270 0"></a-entity>
+  </a-entity>
+ 
+  <a-entity position="-1.7890000000000001 0.19999999999999996 -7.623976348113326"
+    animation__kick="delay: 1600; dur: 10; from: -7.624; property: object3D.position.z; to: -7.6239"
+    animation__up="dur: 1250; easing: easeOutQuad; from: 0.2; property: object3D.position.y; startEvents: animationcomplete__kick, animationcomplete__pause; to: 2.0"
+    animation__down="dur: 1250; from: 2.0; property: object3D.position.y; startEvents: animationcomplete__up; to: 0.2"
+    animation__x="dur: 2500; easing: linear; from: 0.711; property: object3D.position.x; startEvents: animationcomplete__kick, animationcomplete__pause; to: -1.789"
+    animation__tiltup="dur: 1250; easing: linear; from: -0.7; property: object3D.rotation.z; startEvents: animationcomplete__kick, animationcomplete__pause; to: 0"
+    animation__tiltdown="dur: 1250; easing: linear; from: 0; property: object3D.rotation.z; startEvents: animationcomplete__up; to: 0.7"
+    animation__pause="dur: 4300; from: -7.624; property: object3D.position.z; startEvents: animationcomplete__down; to: -7.6239">
+    <a-entity gltf-model="assets/flying_fish.glb" scale="-0.096 0.305 0.284" rotation="0 90 0"></a-entity>
+  </a-entity>
+ 
+  <a-entity position="8.017 0.3999999999999999 -12.606998430358544"
+    animation__kick="delay: 3200; dur: 10; from: -12.607; property: object3D.position.z; to: -12.6069"
+    animation__up="dur: 1500; easing: easeOutQuad; from: 0.4; property: object3D.position.y; startEvents: animationcomplete__kick, animationcomplete__pause; to: 2.3"
+    animation__down="dur: 1500; from: 2.3; property: object3D.position.y; startEvents: animationcomplete__up; to: 0.4"
+    animation__x="dur: 3000; easing: linear; from: 5.017; property: object3D.position.x; startEvents: animationcomplete__kick, animationcomplete__pause; to: 8.017"
+    animation__tiltup="dur: 1500; easing: linear; from: 0.7; property: object3D.rotation.z; startEvents: animationcomplete__kick, animationcomplete__pause; to: 0"
+    animation__tiltdown="dur: 1500; easing: linear; from: 0; property: object3D.rotation.z; startEvents: animationcomplete__up; to: -0.7"
+    animation__pause="dur: 3100; from: -12.607; property: object3D.position.z; startEvents: animationcomplete__down; to: -12.6069">
+    <a-entity gltf-model="assets/flying_fish.glb" scale="-0.096 0.305 0.284" rotation="0 270 0" position="-0.008 -1.138 0"></a-entity>
+  </a-entity>
+ 
+  <a-entity position="-5.91 0.30000000000000004 -12.606994544492682"
+    animation__kick="delay: 1100; dur: 10; from: -12.607; property: object3D.position.z; to: -12.6069"
+    animation__up="dur: 1050; easing: easeOutQuad; from: 0.3; property: object3D.position.y; startEvents: animationcomplete__kick, animationcomplete__pause; to: 1.8"
+    animation__down="dur: 1050; from: 1.8; property: object3D.position.y; startEvents: animationcomplete__up; to: 0.3"
+    animation__x="dur: 2100; easing: linear; from: -3.91; property: object3D.position.x; startEvents: animationcomplete__kick, animationcomplete__pause; to: -5.91"
+    animation__tiltup="dur: 1050; easing: linear; from: -0.7; property: object3D.rotation.z; startEvents: animationcomplete__kick, animationcomplete__pause; to: 0"
+    animation__tiltdown="dur: 1050; easing: linear; from: 0; property: object3D.rotation.z; startEvents: animationcomplete__up; to: 0.7"
+    animation__pause="dur: 2200; from: -12.607; property: object3D.position.z; startEvents: animationcomplete__down; to: -12.6069">
+    <a-entity gltf-model="assets/flying_fish.glb" scale="-0.096 0.305 0.284" rotation="0 90 0" position="3.177 -0.039 0.523"></a-entity>
+  </a-entity>
+ 
+  <a-entity position="-5.91 0.30000000000000004 -12.606994544492682"
+    animation__kick="delay: 1100; dur: 10; from: -12.607; property: object3D.position.z; to: -12.6069"
+    animation__up="dur: 1050; easing: easeOutQuad; from: 0.3; property: object3D.position.y; startEvents: animationcomplete__kick, animationcomplete__pause; to: 1.8"
+    animation__down="dur: 1050; from: 1.8; property: object3D.position.y; startEvents: animationcomplete__up; to: 0.3"
+    animation__x="dur: 2100; easing: linear; from: -3.91; property: object3D.position.x; startEvents: animationcomplete__kick, animationcomplete__pause; to: -5.91"
+    animation__tiltup="dur: 1050; easing: linear; from: -0.7; property: object3D.rotation.z; startEvents: animationcomplete__kick, animationcomplete__pause; to: 0"
+    animation__tiltdown="dur: 1050; easing: linear; from: 0; property: object3D.rotation.z; startEvents: animationcomplete__up; to: 0.7"
+    animation__pause="dur: 2200; from: -12.607; property: object3D.position.z; startEvents: animationcomplete__down; to: -12.6069">
+    <a-entity gltf-model="assets/flying_fish.glb" scale="-0.096 0.305 0.284" rotation="0 90 0" position="3.177 -0.039 0.523"></a-entity>
+  </a-entity>
+ 
+  <a-entity position="-5.91 0.30000000000000004 -12.606994544492682"
+    animation__kick="delay: 1100; dur: 10; from: -12.607; property: object3D.position.z; to: -12.6069"
+    animation__up="dur: 1050; easing: easeOutQuad; from: 0.3; property: object3D.position.y; startEvents: animationcomplete__kick, animationcomplete__pause; to: 1.8"
+    animation__down="dur: 1050; from: 1.8; property: object3D.position.y; startEvents: animationcomplete__up; to: 0.3"
+    animation__x="dur: 2100; easing: linear; from: -3.91; property: object3D.position.x; startEvents: animationcomplete__kick, animationcomplete__pause; to: -5.91"
+    animation__tiltup="dur: 1050; easing: linear; from: -0.7; property: object3D.rotation.z; startEvents: animationcomplete__kick, animationcomplete__pause; to: 0"
+    animation__tiltdown="dur: 1050; easing: linear; from: 0; property: object3D.rotation.z; startEvents: animationcomplete__up; to: 0.7"
+    animation__pause="dur: 2200; from: -12.607; property: object3D.position.z; startEvents: animationcomplete__down; to: -12.6069">
+    <a-entity gltf-model="assets/flying_fish.glb" scale="-0.096 0.305 0.284" rotation="0 90 0" position="3.177 -2.718 0.523"></a-entity>
+  </a-entity>
+ 
+</a-scene>
+
+</body>
+<a href="https://www.magnific.com">designed by dotstudio - Magnific.com</a>
+<a href="https://www.magnific.com">designed by Mateus Andre - Magnific.com</a>
+"Bed" <a-href="https://skfb.ly/6Un8t">"Bed" by Maxmalow is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).</a>
+<a href="https://www.magnific.com">designed by pikisuperstar - Magnific.com</a>
+"Antique Office Desk" (https://skfb.ly/oD9nU) by Mkky is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+"Antique Book Collection" (https://skfb.ly/pQ9MB) by mana5677 is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+"Inking Tools" (https://skfb.ly/6AEIo) by Mathieu Vaillancourt is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+"flying fish "Tobiuo"" (https://skfb.ly/oCNzy) by brio_blender is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+<a href="https://www.magnific.com">designed by Freepik - Magnific.com</a>
+<a href="https://www.magnific.com">designed by rawpixel.com - Magnific.com</a>
+"medieval sword" () by LowSeb is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+"Vintage Antique Gramophone" (https://skfb.ly/pQqJN) by mana5677 is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+https://unsplash.com/fr/photos/voilier-marron-et-blanc-sur-la-peinture-de-mer-TjegK_z-0j8
+https://unsplash.com/fr/photos/une-peinture-dun-bateau-dans-une-mer-orageuse-g-DSjyFFcXE
+Music by <a href="https://pixabay.com/users/chrisdjyogi-52620970/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=439240">Chris</a> from <a href="https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=439240">Pixabay</a>
+<a href="https://www.magnific.com">designed by kues1 - Magnific.com</a>
+"Old Lantern (game ready asset)" (https://skfb.ly/oOrQL) by Aparicio Silva 3D is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+"Porte de Cave" (https://skfb.ly/pD69K) by Antoine is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+Sound Effect by <a href="https://pixabay.com/users/jmalraux2022-29947916/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=120186">Jean malraux melono</a> from <a href="https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=120186">Pixabay</a>
+<a href="https://www.magnific.com">designed by Freepik - Magnific.com</a>
+
+</html>
